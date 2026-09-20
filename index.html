@@ -144,11 +144,11 @@
       <div class="times">
         <div>
           <label for="startTime">Start time</label>
-          <input id="startTime" value="1:25" inputmode="numeric" placeholder="1:25">
+          <input id="startTime" value="0:00" inputmode="numeric" placeholder="1:25">
         </div>
         <div>
           <label for="endTime">End time</label>
-          <input id="endTime" value="3:22" inputmode="numeric" placeholder="3:22">
+          <input id="endTime" value="0:00" inputmode="numeric" placeholder="3:22">
         </div>
       </div>
 
@@ -176,7 +176,7 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const PRE_ROLL_SECONDS = 2;
+    const PRE_ROLL_SECONDS = 3;
     const END_TOLERANCE_SECONDS = 0.08;
 
     const urlInput = document.getElementById('youtubeUrl');
