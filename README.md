@@ -26,9 +26,12 @@ Then visit `http://localhost:8080` in Chrome.
 
 V2 starts playback 2 seconds before the requested timestamp. Those preparation seconds are not recorded. The recording begins at the requested start time and stops automatically at the end time.
 
+When recording finishes, the clip downloads automatically. The **Download Clip** button remains available as a backup if Chrome blocks the automatic download.
+
 ## Notes
 
 - The cursor is hidden with both a capture preference and a page-level fallback.
+- YouTube subtitles are forced off before recording starts.
 - YouTube controls and the app interface are hidden during recording.
 - Chrome may save as MP4 or WebM depending on the codecs supported by your version.
 - Use only videos you own or have permission to record.
