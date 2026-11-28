@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>YouTube Clip Tools</title>
+  <title>YouTube Clip Recorder</title>
   <style>
     :root {
       color-scheme: dark;
@@ -37,24 +37,6 @@
       background: rgba(21, 21, 24, .92);
       box-shadow: 0 18px 60px rgba(0, 0, 0, .32);
     }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 20px;
-      padding: 5px;
-      border: 1px solid var(--line);
-      border-radius: 13px;
-      background: #0e0e11;
-    }
-    .tab-button {
-      flex: 1;
-      min-height: 42px;
-      color: var(--muted);
-      background: transparent;
-    }
-    .tab-button.active { color: #fff; background: #303036; }
-    .tool-view { display: none; }
-    .tool-view.active { display: block; }
     label { display: block; margin: 0 0 8px; color: #d6d6da; font-size: 14px; font-weight: 650; }
     input {
       width: 100%;
@@ -114,31 +96,15 @@
     .result.ready { display: block; }
     .result video { width: 100%; max-height: 550px; border-radius: 14px; background: #000; }
     .result .actions { margin-top: 12px; }
-    .upload-box {
-      padding: 30px 20px;
-      border: 1px dashed #484851;
-      border-radius: 15px;
-      text-align: center;
-      background: #0e0e11;
-    }
-    .upload-box input { height: auto; padding: 12px; cursor: pointer; }
-    .upload-title { margin: 0 0 7px; font-size: 18px; font-weight: 750; }
-    .upload-help, .file-meta { margin: 0 0 16px; color: var(--muted); font-size: 14px; }
-    .file-meta { margin: 13px 0 0; overflow-wrap: anywhere; }
-    .progress-wrap { display: none; margin-top: 17px; }
-    .progress-wrap.active { display: block; }
-    progress { width: 100%; height: 9px; accent-color: var(--red); }
 
     /* During tab capture, only the video is visible. */
     body.recording-mode,
     body.recording-mode * { cursor: none !important; }
     body.recording-mode { overflow: hidden; background: #000; }
     body.recording-mode .app > :not(.panel),
-    body.recording-mode .panel > :not(#recorderTool),
-    body.recording-mode #recorderTool > :not(.player-shell) { display: none !important; }
+    body.recording-mode .panel > :not(.player-shell) { display: none !important; }
     body.recording-mode .app,
     body.recording-mode .panel,
-    body.recording-mode #recorderTool,
     body.recording-mode .player-shell {
       position: fixed;
       inset: 0;
@@ -162,88 +128,52 @@
       .panel { padding: 16px; }
       .times { grid-template-columns: 1fr; }
       button, .download { width: 100%; }
-      .tab-button { width: auto; padding: 0 10px; }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <h1>YouTube Clip Tools</h1>
-    <p class="intro">Record a YouTube clip or convert an existing WebM file to MP4.</p>
+    <h1>YouTube Clip Recorder</h1>
+    <p class="intro">Record a selected part of a YouTube video directly in Chrome.</p>
 
     <section class="panel">
-      <nav class="tabs" aria-label="Tools">
-        <button id="recorderTab" class="tab-button active" type="button">Clip Recorder</button>
-        <button id="converterTab" class="tab-button" type="button">WebM to MP4</button>
-      </nav>
+      <label for="youtubeUrl">YouTube URL</label>
+      <input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
 
-      <div id="recorderTool" class="tool-view active">
-        <label for="youtubeUrl">YouTube URL</label>
-        <input id="youtubeUrl" type="url" placeholder="https://www.youtube.com/watch?v=..." autocomplete="off">
-
-        <div class="times">
-          <div>
-            <label for="startTime">Start time</label>
-            <input id="startTime" value="1:25" inputmode="numeric" placeholder="1:25">
-          </div>
-          <div>
-            <label for="endTime">End time</label>
-            <input id="endTime" value="3:22" inputmode="numeric" placeholder="3:22">
-          </div>
+      <div class="times">
+        <div>
+          <label for="startTime">Start time</label>
+          <input id="startTime" value="1:25" inputmode="numeric" placeholder="1:25">
         </div>
-
-        <div class="actions">
-          <button id="loadBtn">Load Video</button>
-          <button id="recordBtn" class="primary" disabled>● Record Clip</button>
-        </div>
-
-        <div class="player-shell">
-          <div id="player"></div>
-          <div id="placeholder" class="placeholder">Load a YouTube video to begin</div>
-        </div>
-
-        <p id="status" class="status">Ready.</p>
-        <p class="note">When Chrome asks what to share, choose <strong>This Tab</strong> and enable <strong>Share tab audio</strong>. The app starts playback 2 seconds early, but records only from your exact start time.</p>
-
-        <div id="result" class="result">
-          <video id="preview" controls playsinline></video>
-          <div class="actions">
-            <a id="downloadBtn" class="download" download>Download Clip</a>
-          </div>
+        <div>
+          <label for="endTime">End time</label>
+          <input id="endTime" value="3:22" inputmode="numeric" placeholder="3:22">
         </div>
       </div>
 
-      <div id="converterTool" class="tool-view">
-        <div class="upload-box">
-          <p class="upload-title">Upload your WebM clip</p>
-          <p class="upload-help">The file stays on your device and is converted inside Chrome.</p>
-          <input id="webmFile" type="file" accept="video/webm,.webm">
-          <p id="fileMeta" class="file-meta">No file selected.</p>
-        </div>
+      <div class="actions">
+        <button id="loadBtn">Load Video</button>
+        <button id="recordBtn" class="primary" disabled>● Record Clip</button>
+      </div>
 
+      <div class="player-shell">
+        <div id="player"></div>
+        <div id="placeholder" class="placeholder">Load a YouTube video to begin</div>
+      </div>
+
+      <p id="status" class="status">Ready.</p>
+      <p class="note">When Chrome asks what to share, choose <strong>This Tab</strong> and enable <strong>Share tab audio</strong>. The app starts playback 2 seconds early, but records only from your exact start time.</p>
+
+      <div id="result" class="result">
+        <video id="preview" controls playsinline></video>
         <div class="actions">
-          <button id="convertBtn" class="primary" type="button" disabled>Convert to MP4</button>
-        </div>
-
-        <div id="conversionProgress" class="progress-wrap">
-          <progress id="progressBar" max="100" value="0"></progress>
-        </div>
-        <p id="conversionStatus" class="status">Choose a WebM file to begin.</p>
-        <p class="note">The first conversion loads the video engine (about 31 MB). Large 1080p files can take several minutes and use considerable memory.</p>
-
-        <div id="conversionResult" class="result">
-          <video id="mp4Preview" controls playsinline></video>
-          <div class="actions">
-            <a id="mp4DownloadBtn" class="download" download>Download MP4</a>
-          </div>
+          <a id="downloadBtn" class="download" download>Download Clip</a>
         </div>
       </div>
     </section>
   </main>
 
   <script src="https://www.youtube.com/iframe_api"></script>
-  <script src="vendor/ffmpeg/ffmpeg.js"></script>
-  <script src="vendor/ffmpeg-util/index.js"></script>
   <script>
     const PRE_ROLL_SECONDS = 2;
     const END_TOLERANCE_SECONDS = 0.08;
@@ -258,19 +188,6 @@
     const result = document.getElementById('result');
     const preview = document.getElementById('preview');
     const downloadBtn = document.getElementById('downloadBtn');
-    const recorderTab = document.getElementById('recorderTab');
-    const converterTab = document.getElementById('converterTab');
-    const recorderTool = document.getElementById('recorderTool');
-    const converterTool = document.getElementById('converterTool');
-    const webmFile = document.getElementById('webmFile');
-    const fileMeta = document.getElementById('fileMeta');
-    const convertBtn = document.getElementById('convertBtn');
-    const conversionProgress = document.getElementById('conversionProgress');
-    const progressBar = document.getElementById('progressBar');
-    const conversionStatus = document.getElementById('conversionStatus');
-    const conversionResult = document.getElementById('conversionResult');
-    const mp4Preview = document.getElementById('mp4Preview');
-    const mp4DownloadBtn = document.getElementById('mp4DownloadBtn');
 
     let player;
     let playerReady = false;
@@ -281,20 +198,6 @@
     let timingTimer;
     let outputUrl;
     let recordingStarted = false;
-    let ffmpeg;
-    let ffmpegLoaded = false;
-    let mp4OutputUrl;
-
-    function showTool(name) {
-      const showRecorder = name === 'recorder';
-      recorderTab.classList.toggle('active', showRecorder);
-      converterTab.classList.toggle('active', !showRecorder);
-      recorderTool.classList.toggle('active', showRecorder);
-      converterTool.classList.toggle('active', !showRecorder);
-    }
-
-    recorderTab.addEventListener('click', () => showTool('recorder'));
-    converterTab.addEventListener('click', () => showTool('converter'));
 
     function setStatus(message, isError = false) {
       statusEl.textContent = message;
@@ -530,109 +433,7 @@
       recordBtn.disabled = !loadedVideoId;
     }
 
-    function readableSize(bytes) {
-      if (!Number.isFinite(bytes) || bytes <= 0) return '0 MB';
-      return (bytes / 1024 / 1024).toFixed(bytes > 10 * 1024 * 1024 ? 1 : 2) + ' MB';
-    }
-
-    function setConversionStatus(message, isError = false) {
-      conversionStatus.textContent = message;
-      conversionStatus.classList.toggle('error', isError);
-    }
-
-    webmFile.addEventListener('change', () => {
-      const file = webmFile.files && webmFile.files[0];
-      conversionResult.classList.remove('ready');
-      if (!file) {
-        fileMeta.textContent = 'No file selected.';
-        convertBtn.disabled = true;
-        setConversionStatus('Choose a WebM file to begin.');
-        return;
-      }
-      const looksLikeWebM = file.type === 'video/webm' || file.name.toLowerCase().endsWith('.webm');
-      if (!looksLikeWebM) {
-        fileMeta.textContent = file.name;
-        convertBtn.disabled = true;
-        setConversionStatus('Please select a .webm video file.', true);
-        return;
-      }
-      fileMeta.textContent = file.name + ' · ' + readableSize(file.size);
-      convertBtn.disabled = false;
-      setConversionStatus('File ready. Click Convert to MP4.');
-    });
-
-    async function loadConverter() {
-      if (ffmpegLoaded) return;
-      if (!window.FFmpegWASM || !window.FFmpegUtil) {
-        throw new Error('The conversion engine could not load. Refresh the page and try again.');
-      }
-      const { FFmpeg } = window.FFmpegWASM;
-      const { toBlobURL } = window.FFmpegUtil;
-      ffmpeg = new FFmpeg();
-      ffmpeg.on('progress', ({ progress }) => {
-        const percent = Math.max(0, Math.min(100, Math.round(progress * 100)));
-        progressBar.value = percent;
-        setConversionStatus('Converting… ' + percent + '%');
-      });
-      const coreBase = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd/';
-      await ffmpeg.load({
-        coreURL: await toBlobURL(coreBase + 'ffmpeg-core.js', 'text/javascript'),
-        wasmURL: await toBlobURL(coreBase + 'ffmpeg-core.wasm', 'application/wasm')
-      });
-      ffmpegLoaded = true;
-    }
-
-    async function convertWebMToMp4() {
-      const file = webmFile.files && webmFile.files[0];
-      if (!file) return;
-      convertBtn.disabled = true;
-      webmFile.disabled = true;
-      conversionProgress.classList.add('active');
-      conversionResult.classList.remove('ready');
-      progressBar.value = 0;
-      setConversionStatus(ffmpegLoaded ? 'Preparing conversion…' : 'Loading conversion engine…');
-
-      const inputName = 'input-' + Date.now() + '.webm';
-      const outputName = 'output-' + Date.now() + '.mp4';
-      try {
-        await loadConverter();
-        const { fetchFile } = window.FFmpegUtil;
-        await ffmpeg.writeFile(inputName, await fetchFile(file));
-        setConversionStatus('Converting… 0%');
-        const exitCode = await ffmpeg.exec([
-          '-i', inputName,
-          '-c:v', 'libx264',
-          '-preset', 'veryfast',
-          '-crf', '20',
-          '-c:a', 'aac',
-          '-b:a', '192k',
-          '-movflags', '+faststart',
-          outputName
-        ]);
-        if (exitCode !== 0) throw new Error('Conversion failed. Please try another WebM file.');
-        const data = await ffmpeg.readFile(outputName);
-        if (mp4OutputUrl) URL.revokeObjectURL(mp4OutputUrl);
-        mp4OutputUrl = URL.createObjectURL(new Blob([data], { type: 'video/mp4' }));
-        const baseName = file.name.replace(/\.webm$/i, '') || 'converted-video';
-        mp4Preview.src = mp4OutputUrl;
-        mp4DownloadBtn.href = mp4OutputUrl;
-        mp4DownloadBtn.download = baseName + '.mp4';
-        conversionResult.classList.add('ready');
-        progressBar.value = 100;
-        setConversionStatus('MP4 ready. Your download is starting automatically.');
-        setTimeout(() => mp4DownloadBtn.click(), 150);
-        try { await ffmpeg.deleteFile(inputName); } catch (_) {}
-        try { await ffmpeg.deleteFile(outputName); } catch (_) {}
-      } catch (error) {
-        setConversionStatus(error.message || 'Conversion failed. Please try again.', true);
-      } finally {
-        convertBtn.disabled = false;
-        webmFile.disabled = false;
-      }
-    }
-
     recordBtn.addEventListener('click', beginRecording);
-    convertBtn.addEventListener('click', convertWebMToMp4);
   </script>
 </body>
 </html>
